@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+name="viewport"
+content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+<meta
+name="theme-color"
+content="#0B0B0B">
+
+<title>Support | Manga Gallery</title>
+
+<link
+rel="preconnect"
+href="https://fonts.googleapis.com">
+
+<link
+rel="preconnect"
+href="https://fonts.gstatic.com"
+crossorigin>
+
+<link
+href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
+rel="stylesheet">
+
+<link
+rel="stylesheet"
+href="css/style.css">
+
+<link
+rel="stylesheet"
+href="css/support.css">
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+
+</head>
+
+<body>
+
+<div id="app">
+
+<header class="support-header">
+
+<button
+id="back-button"
+class="icon-button"
+aria-label="Retour">
+
+<i data-lucide="arrow-left"></i>
+
+</button>
+
+<h1>Support</h1>
+
+</header>
+
+<main class="support-page">
+
+<section class="support-section">
+
+<button
+id="contact-support"
+class="support-item">
+
+<div class="support-left">
+
+<i data-lucide="messages-square"></i>
+
+<span>Contacter le support</span>
+
+</div>
+
+<i data-lucide="chevron-right"></i>
+
+</button>
+
+<button
+id="faq"
+class="support-item">
+
+<div class="support-left">
+
+<i data-lucide="circle-help"></i>
+
+<span>FAQ</span>
+
+</div>
+
+<i data-lucide="chevron-right"></i>
+
+</button>
+
+<button
+id="report-problem"
+class="support-item">
+
+<div class="support-left">
+
+<i data-lucide="bug"></i>
+
+<span>Signaler un problème</span>
+
+</div>
+
+<i data-lucide="chevron-right"></i>
+
+</button>
+
+<button
+id="feature-request"
+class="support-item">
+
+<div class="support-left">
+
+<i data-lucide="lightbulb"></i>
+
+<span>Suggérer une fonctionnalité</span>
+
+</div>
+
+<i data-lucide="chevron-right"></i>
+
+</button>
+
+</section>
+
+<script src="js/app.js"></script>
+
+<script src="js/support.js"></script>
+
+<script>
+
+document.addEventListener("DOMContentLoaded",()=>{
+
+if(window.Telegram){
+
+Telegram.WebApp.ready();
+
+Telegram.WebApp.expand();
+
+}
+
+if(window.lucide){
+
+lucide.createIcons();
+
+}
+
+});
+
+</script>
+
+</main>
+
+</div>
+
+</body>
+
+</html>

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+name="viewport"
+content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+<meta
+name="theme-color"
+content="#0B0B0B">
+
+<title>Paramètres | Manga Gallery</title>
+
+<link
+rel="preconnect"
+href="https://fonts.googleapis.com">
+
+<link
+rel="preconnect"
+href="https://fonts.gstatic.com"
+crossorigin>
+
+<link
+href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
+rel="stylesheet">
+
+<link
+rel="stylesheet"
+href="css/style.css">
+
+<link
+rel="stylesheet"
+href="css/settings.css">
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+
+</head>
+
+<body>
+
+<div id="app">
+
+<header class="settings-header">
+
+<button
+id="back-button"
+class="icon-button"
+aria-label="Retour">
+
+<i data-lucide="arrow-left"></i>
+
+</button>
+
+<h1>Paramètres</h1>
+
+</header>
+
+<main class="settings-page">
+
+<section class="settings-section">
+
+<button
+id="edit-profile"
+class="settings-item">
+
+<div class="settings-left">
+
+<i data-lucide="user-round"></i>
+
+<span>Modifier le profil</span>
+
+</div>
+
+<i data-lucide="chevron-right"></i>
+
+</button>
+
+<button
+id="notifications-settings"
+class="settings-item">
+
+<div class="settings-left">
+
+<i data-lucide="bell"></i>
+
+<span>Notifications</span>
+
+</div>
+
+<i data-lucide="chevron-right"></i>
+
+</button>
+
+<button
+id="support"
+class="settings-item">
+
+<div class="settings-left">
+
+<i data-lucide="headset"></i>
+
+<span>Support</span>
+
+</div>
+
+<i data-lucide="chevron-right"></i>
+
+</button>
+
+<button
+id="about"
+class="settings-item">
+
+<div class="settings-left">
+
+<i data-lucide="info"></i>
+
+<span>À propos de Manga Gallery</span>
+
+</div>
+
+<i data-lucide="chevron-right"></i>
+
+</button>
+
+</section>
+
+<script src="js/app.js"></script>
+
+<script src="js/settings.js"></script>
+
+<script>
+
+document.addEventListener("DOMContentLoaded",()=>{
+
+if(window.Telegram){
+
+Telegram.WebApp.ready();
+
+Telegram.WebApp.expand();
+
+}
+
+if(window.lucide){
+
+lucide.createIcons();
+
+}
+
+});
+
+</script>
+
+</main>
+
+</div>
+
+</body>
+
+</html>

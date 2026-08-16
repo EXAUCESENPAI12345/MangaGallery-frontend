@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+name="viewport"
+content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+
+<meta
+name="theme-color"
+content="#0B0B0B">
+
+<title>Manga Gallery</title>
+
+<link
+rel="preconnect"
+href="https://fonts.googleapis.com">
+
+<link
+rel="preconnect"
+href="https://fonts.gstatic.com"
+crossorigin>
+
+<link
+href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+rel="stylesheet">
+
+<link
+rel="stylesheet"
+href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+
+<link
+rel="stylesheet"
+href="css/style.css">
+
+<link
+rel="stylesheet"
+href="css/home.css">
+
+<script
+src="https://telegram.org/js/telegram-web-app.js">
+</script>
+
+<script
+src="https://unpkg.com/lucide@latest">
+</script>
+
+</head>
+
+<body>
+
+<!-- ==========================
+SPLASH SCREEN
+========================== -->
+
+<div id="splash-screen">
+
+<div class="splash-background"></div>
+
+<div class="splash-content">
+
+<img
+src="assets/logo.png"
+alt="Manga Gallery"
+class="splash-logo">
+
+<h1>Manga Gallery</h1>
+
+<p>Chargement...</p>
+
+<div class="loader">
+
+<div class="loader-progress"></div>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- ==========================
+DRAWER
+========================== -->
+
+<div id="drawer-overlay"></div>
+
+<aside id="drawer">
+
+<div class="drawer-header">
+
+<div class="drawer-profile-card">
+
+<div class="drawer-avatar-box">
+
+<img
+id="drawer-avatar"
+src="assets/avatars/default.png"
+alt="Profil">
+
+<span class="online-dot"></span>
+
+</div>
+
+<div class="drawer-user">
+
+<h3 id="drawer-name">
+Utilisateur
+</h3>
+
+<p id="drawer-username">
+@username
+</p>
+
+</div>
+
+</div>
+
+<button
+id="drawer-close"
+class="icon-button">
+
+<i data-lucide="x"></i>
+
+</button>
+
+</div>
+
+<nav class="drawer-menu">
+
+<a
+href="index.html"
+class="drawer-item active">
+
+<i data-lucide="house"></i>
+
+<span>Accueil</span>
+
+</a>
+
+<a
+href="pages/search.html"
+class="drawer-item">
+
+<i data-lucide="search"></i>
+
+<span>Recherche</span>
+
+</a>
+
+<a
+href="pages/manga.html"
+class="drawer-item">
+
+<i data-lucide="book-open"></i>
+
+<span>Mangas</span>
+
+</a>
+
+<a
+href="pages/webtoon.html"
+class="drawer-item">
+
+<i data-lucide="smartphone"></i>
+
+<span>Webtoons</span>
+
+</a>
+
+<a
+href="pages/favorites.html"
+class="drawer-item">
+
+<i data-lucide="heart"></i>
+
+<span>Favoris</span>
+
+</a>
+
+<a
+href="pages/history.html"
+class="drawer-item">
+
+<i data-lucide="history"></i>
+
+<span>Historique</span>
+
+</a>
+
+<a
+href="pages/notifications.html"
+class="drawer-item">
+
+<i data-lucide="bell"></i>
+
+<span>Notifications</span>
+
+</a>
+
+<a
+href="pages/settings.html"
+class="drawer-item">
+
+<i data-lucide="settings-2"></i>
+
+<span>Paramètres</span>
+
+</a>
+
+<a
+href="pages/about.html"
+class="drawer-item">
+
+<i data-lucide="info"></i>
+
+<span>À propos</span>
+
+</a>
+
+</nav>
+
+</aside>
+
+<div id="app">
+  
+  <!--==========================
+HEADER
+===========================-->
+
+<header class="top-header">
+
+<div class="header-left">
+
+<button
+id="menu-button"
+class="icon-button">
+
+<i data-lucide="menu"></i>
+
+</button>
+
+<div class="brand">
+
+<img
+src="assets/logo.png"
+alt="Manga Gallery"
+class="brand-logo">
+
+<div class="brand-text">
+
+<h2>Manga Gallery</h2>
+
+<span>VF • VOSTFR</span>
+
+</div>
+
+</div>
+
+</div>
+
+<div class="header-right">
+
+<button
+id="notification-button"
+class="icon-button">
+
+<i data-lucide="bell"></i>
+
+</button>
+
+<a
+href="pages/settings.html"
+class="icon-button">
+
+<i data-lucide="settings-2"></i>
+
+</a>
+
+</div>
+
+</header>
+
+<!--==========================
+CONTENU PRINCIPAL
+===========================-->
+
+<main class="home-page">
+
+<!--==========================
+RECHERCHE
+===========================-->
+
+<section class="search-container">
+
+<div class="search-bar">
+
+<i data-lucide="search"></i>
+
+<input
+type="search"
+id="home-search"
+placeholder="Rechercher un manga, webtoon...">
+
+<button
+class="scan-button"
+onclick="location.href='pages/search.html'">
+
+<i data-lucide="arrow-right"></i>
+
+</button>
+
+</div>
+
+</section>
+
+<!--==========================
+HERO SLIDER
+===========================-->
+
+<section class="hero-section">
+
+<div class="swiper heroSwiper">
+
+<div
+class="swiper-wrapper"
+id="hero-slider">
+
+</div>
+
+<div class="swiper-pagination"></div>
+
+</div>
+
+</section>
+
+<!--==========================
+CONTINUER LA LECTURE
+===========================-->
+
+<section class="content-section">
+
+<div class="section-header">
+
+<h2>Continuer la lecture</h2>
+
+<a
+href="pages/history.html"
+class="see-all">
+
+Voir tout
+
+<i data-lucide="chevron-right"></i>
+
+</a>
+
+</div>
+
+<div
+id="continue-container"
+class="continue-slider">
+
+</div>
+
+</section>
+
+<!--==========================
+POPULAIRES
+===========================-->
+
+<section class="content-section">
+
+<div class="section-header">
+
+<h2>Populaires</h2>
+
+<a
+href="pages/manga.html"
+class="see-all">
+
+Voir tout
+
+<i data-lucide="chevron-right"></i>
+
+</a>
+
+</div>
+
+<div
+id="popular-container"
+class="cards-grid">
+
+</div>
+
+</section>
+
+<!--==========================
+NOUVEAUTÉS
+===========================-->
+
+<section class="content-section">
+
+<div class="section-header">
+
+<h2>Nouveautés</h2>
+
+<a
+href="pages/manga.html"
+class="see-all">
+
+Voir tout
+
+<i data-lucide="chevron-right"></i>
+
+</a>
+
+</div>
+
+<div
+id="latest-container"
+class="cards-grid">
+
+</div>
+
+</section>
+
+<!--==========================
+WEBTOONS
+===========================-->
+
+<section class="content-section">
+
+<div class="section-header">
+
+<h2>Webtoons</h2>
+
+<a
+href="pages/webtoon.html"
+class="see-all">
+
+Voir tout
+
+<i data-lucide="chevron-right"></i>
+
+</a>
+
+</div>
+
+<div
+id="webtoon-container"
+class="cards-grid">
+
+</div>
+
+</section>
+
+<!--==========================
+RECOMMANDÉS
+===========================-->
+
+<section class="content-section">
+
+<div class="section-header">
+
+<h2>Recommandés</h2>
+
+<a
+href="pages/manga.html"
+class="see-all">
+
+Voir tout
+
+<i data-lucide="chevron-right"></i>
+
+</a>
+
+</div>
+
+<div
+id="recommended-container"
+class="cards-grid">
+
+</div>
+
+</section>
+
+<!--==========================
+DERNIÈRES MISES À JOUR
+===========================-->
+
+<section class="content-section">
+
+<div class="section-header">
+
+<h2>Dernières mises à jour</h2>
+
+<a
+href="pages/manga.html"
+class="see-all">
+
+Voir tout
+
+<i data-lucide="chevron-right"></i>
+
+</a>
+
+</div>
+
+<div
+id="updates-container"
+class="cards-grid">
+
+</div>
+
+</section>
+
+</main>
+
+<!--==================================
+BOTTOM NAVIGATION
+===================================-->
+
+<nav class="bottom-navigation">
+
+<a
+href="index.html"
+class="nav-item active">
+
+<i data-lucide="house"></i>
+
+<span>Accueil</span>
+
+</a>
+
+<a
+href="search.html"
+class="nav-item">
+
+<i data-lucide="search"></i>
+
+<span>Recherche</span>
+
+</a>
+
+<a
+href="manga.html"
+class="nav-item">
+
+<i data-lucide="book-open"></i>
+
+<span>Mangas</span>
+
+</a>
+
+<a
+href="webtoon.html"
+class="nav-item">
+
+<i data-lucide="smartphone"></i>
+
+<span>Webtoons</span>
+
+</a>
+
+<a
+href="profile.html"
+class="nav-item">
+
+<i data-lucide="user-round"></i>
+
+<span>Profil</span>
+
+</a>
+
+</nav>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+
+<script src="js/app.js"></script>
+
+<script src="js/home.js"></script>
+
+<script>
+
+document.addEventListener("DOMContentLoaded",()=>{
+
+if(window.Telegram){
+
+Telegram.WebApp.ready();
+
+Telegram.WebApp.expand();
+
+}
+
+if(window.lucide){
+
+lucide.createIcons();
+
+}
+
+new Swiper(".heroSwiper",{
+
+loop:true,
+
+speed:700,
+
+spaceBetween:20,
+
+autoplay:{
+
+delay:4000,
+
+disableOnInteraction:false
+
+},
+
+pagination:{
+
+el:".swiper-pagination",
+
+clickable:true
+
+}
+
+});
+
+});
+
+</script>
+
+</body>
+
+</html>

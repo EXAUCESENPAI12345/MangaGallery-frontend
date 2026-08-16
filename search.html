@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+name="viewport"
+content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+<meta
+name="theme-color"
+content="#0B0B0B">
+
+<title>Recherche | Manga Gallery</title>
+
+<link
+rel="preconnect"
+href="https://fonts.googleapis.com">
+
+<link
+rel="preconnect"
+href="https://fonts.gstatic.com"
+crossorigin>
+
+<link
+href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
+rel="stylesheet">
+
+<link
+rel="stylesheet"
+href="css/style.css">
+
+<link
+rel="stylesheet"
+href="css/search.css">
+
+<script
+src="https://telegram.org/js/telegram-web-app.js">
+</script>
+
+<script
+src="https://unpkg.com/lucide@latest">
+</script>
+
+</head>
+
+<body>
+
+<div id="app">
+
+<header class="search-header">
+
+<button
+id="back-button"
+class="icon-button"
+aria-label="Retour">
+
+<i data-lucide="arrow-left"></i>
+
+</button>
+
+<div class="header-content">
+
+<h1>Recherche</h1>
+
+<p>Trouvez vos mangas et webtoons</p>
+
+</div>
+
+<button
+id="filter-button"
+class="icon-button"
+aria-label="Filtres">
+
+<i data-lucide="sliders-horizontal"></i>
+
+</button>
+
+</header>
+
+<main class="search-page">
+
+<section class="search-box">
+
+<div class="search-input">
+
+<i data-lucide="search"></i>
+
+<input
+type="search"
+id="search-input"
+placeholder="Rechercher un manga, webtoon ou auteur..."
+autocomplete="off">
+
+<button
+id="clear-search"
+class="clear-button"
+aria-label="Effacer">
+
+<i data-lucide="x"></i>
+
+</button>
+
+</div>
+
+</section>
+
+<!--==================================
+EXPLORER
+===================================-->
+
+<section class="explore-section">
+
+<div class="section-title">
+
+<h2>Explorer</h2>
+
+</div>
+
+<div class="category-grid">
+
+<button class="category-card" data-category="action">
+
+<i data-lucide="flame"></i>
+
+<span>Action</span>
+
+</button>
+
+<button class="category-card" data-category="romance">
+
+<i data-lucide="heart"></i>
+
+<span>Romance</span>
+
+</button>
+
+<button class="category-card" data-category="fantasy">
+
+<i data-lucide="sparkles"></i>
+
+<span>Fantasy</span>
+
+</button>
+
+<button class="category-card" data-category="horror">
+
+<i data-lucide="ghost"></i>
+
+<span>Horreur</span>
+
+</button>
+
+<button class="category-card" data-category="sport">
+
+<i data-lucide="trophy"></i>
+
+<span>Sport</span>
+
+</button>
+
+<button class="category-card" data-category="comedy">
+
+<i data-lucide="laugh"></i>
+
+<span>Comédie</span>
+
+</button>
+
+</div>
+
+</section>
+
+<!--==================================
+TENDANCES
+===================================-->
+
+<section class="trending-section">
+
+<div class="section-header">
+
+<h2>Tendances</h2>
+
+<a
+href="#"
+id="see-trending">
+
+Voir tout
+
+<i data-lucide="chevron-right"></i>
+
+</a>
+
+</div>
+
+<div
+id="trending-slider"
+class="trending-slider">
+
+</div>
+
+</section>
+
+<!--==================================
+RESULTATS
+===================================-->
+
+<section class="results-section">
+
+<div class="section-header">
+
+<h2>Résultats</h2>
+
+<span
+id="results-count">
+
+0 résultat
+
+</span>
+
+</div>
+
+<div
+id="results-list"
+class="results-list">
+
+</div>
+
+</section>
+
+<!--==================================
+LOADING
+===================================-->
+
+<div
+id="loading-view"
+class="loading-view hidden">
+
+<div class="loading-spinner"></div>
+
+<p>Chargement des résultats...</p>
+
+</div>
+
+<!--==================================
+EMPTY STATE
+===================================-->
+
+<div
+id="empty-view"
+class="empty-view hidden">
+
+<div class="empty-icon">
+
+<i data-lucide="search-x"></i>
+
+</div>
+
+<h3>Aucun résultat trouvé</h3>
+
+<p>
+
+Essayez un autre titre, un auteur ou une catégorie.
+
+</p>
+
+<button
+id="discover-button"
+class="primary-button">
+
+<i data-lucide="compass"></i>
+
+<span>Explorer les mangas</span>
+
+</button>
+
+</div>
+
+</main>
+
+</div>
+
+<script src="js/app.js"></script>
+
+<script src="js/search.js"></script>
+
+<script>
+
+document.addEventListener("DOMContentLoaded",()=>{
+
+if(window.Telegram){
+
+Telegram.WebApp.ready();
+
+Telegram.WebApp.expand();
+
+}
+
+if(window.lucide){
+
+lucide.createIcons();
+
+}
+
+});
+
+</script>
+
+</body>
+
+</html>

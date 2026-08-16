@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+name="viewport"
+content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+<meta
+name="theme-color"
+content="#0B0B0B">
+
+<title>Historique | Manga Gallery</title>
+
+<link
+rel="preconnect"
+href="https://fonts.googleapis.com">
+
+<link
+rel="preconnect"
+href="https://fonts.gstatic.com"
+crossorigin>
+
+<link
+href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
+rel="stylesheet">
+
+<link
+rel="stylesheet"
+href="css/style.css">
+
+<link
+rel="stylesheet"
+href="css/history.css">
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+
+</head>
+
+<body>
+
+<div id="app">
+
+<header class="history-header">
+
+<button
+id="back-button"
+class="icon-button"
+aria-label="Retour">
+
+<i data-lucide="arrow-left"></i>
+
+</button>
+
+<h1>Historique</h1>
+
+</header>
+
+<main class="history-page">
+
+<section class="search-section">
+
+<div class="search-box">
+
+<i data-lucide="search"></i>
+
+<input
+type="search"
+id="history-search"
+autocomplete="off">
+
+</div>
+
+</section>
+
+<section class="filter-section">
+
+<div class="filter-list">
+
+<button
+class="filter-button active"
+data-filter="all">
+
+Tous
+
+</button>
+
+<button
+class="filter-button"
+data-filter="reading">
+
+En cours
+
+</button>
+
+<button
+class="filter-button"
+data-filter="completed">
+
+Terminés
+
+</button>
+
+</div>
+
+</section>
+
+
+<!--==================================
+HISTORY LIST
+===================================-->
+
+<section class="history-section">
+
+<div
+id="history-list"
+class="history-list">
+
+</div>
+
+</section>
+
+<!--==================================
+LOADING
+===================================-->
+
+<div
+id="loading-view"
+class="loading-view hidden">
+
+<div class="loading-spinner"></div>
+
+<p>Chargement de l'historique...</p>
+
+</div>
+
+<!--==================================
+EMPTY
+===================================-->
+
+<div
+id="empty-view"
+class="empty-view hidden">
+
+<div class="empty-icon">
+
+<i data-lucide="book-marked"></i>
+
+</div>
+
+<h3>Aucun historique</h3>
+
+<p id="empty-message"></p>
+
+</div>
+
+</main>
+
+<!--==================================
+ACTIONS
+===================================-->
+
+<div
+id="history-actions"
+class="history-actions hidden">
+
+<button
+id="clear-history"
+class="secondary-button">
+
+<i data-lucide="trash-2"></i>
+
+<span>Vider l'historique</span>
+
+</button>
+
+</div>
+
+<script src="js/app.js"></script>
+
+<script src="js/history.js"></script>
+
+<script>
+
+document.addEventListener("DOMContentLoaded",()=>{
+
+if(window.Telegram){
+
+Telegram.WebApp.ready();
+
+Telegram.WebApp.expand();
+
+}
+
+if(window.lucide){
+
+lucide.createIcons();
+
+}
+
+});
+
+</script>
+
+</body>
+
+</html>
