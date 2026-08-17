@@ -8,7 +8,7 @@ API CLIENT
 const API_BASE_URL =
     window.location.hostname === "localhost"
         ? "http://127.0.0.1:5000/api"
-        : "https://votre-backend.com/api";
+        : "https://mangagallery-backend.onrender.com/api";
 
 
 /*

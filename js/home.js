@@ -27,7 +27,7 @@ async function loadHome(){
 try{
 
 const response =
-await fetch("/api/home");
+await apiGet("/home");
 
 if(!response.ok){
 
