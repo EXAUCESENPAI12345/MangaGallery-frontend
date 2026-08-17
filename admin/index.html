@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<meta
+name="description"
+content="Manga Gallery - Panneau d'administration">
+
+<meta
+name="author"
+content="Manga Gallery">
+
+<meta
+http-equiv="X-UA-Compatible"
+content="IE=edge">
+
+<meta
+name="theme-color"
+content="#111827">
+
+<title>
+
+Manga Gallery • Administration
+
+</title>
+
+<link
+rel="icon"
+type="image/png"
+href="assets/logo.png">
+
+<!-- Google Fonts -->
+
+<link
+rel="preconnect"
+href="https://fonts.googleapis.com">
+
+<link
+rel="preconnect"
+href="https://fonts.gstatic.com"
+crossorigin>
+
+<link
+href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+rel="stylesheet">
+
+<!-- CSS -->
+
+<link
+rel="stylesheet"
+href="css/dashboard.css">
+
+<!-- Chart.js -->
+
+<script
+src="https://cdn.jsdelivr.net/npm/chart.js"
+defer>
+
+</script>
+
+<!-- Lucide -->
+
+<script
+src="https://unpkg.com/lucide@latest"
+defer>
+
+</script>
+
+<!-- API -->
+
+<script
+src="js/api.js"
+defer>
+
+</script>
+
+<!-- Auth -->
+
+<script
+src="js/auth.js"
+defer>
+
+</script>
+
+<!-- Dashboard -->
+
+<script
+src="js/dashboard.js"
+defer>
+
+</script>
+
+<!-- Helpers -->
+
+<script
+src="js/helpers.js"
+defer>
+
+</script>
+
+<!-- Toast -->
+
+<script
+src="js/toast.js"
+defer>
+
+</script>
+
+</head>
+
+<body>
+
+<div class="dashboard">
+
+<!--==========================
+SIDEBAR
+===========================-->
+
+<aside class="sidebar">
+
+<div class="sidebar-logo">
+
+<a
+href="index.html"
+class="logo-link">
+
+<img
+src="assets/logo.png"
+alt="Manga Gallery Logo"
+class="logo-image">
+
+<div class="logo-text">
+
+<h2>
+
+Manga Gallery
+
+</h2>
+
+<p>
+
+ADMIN PANEL
+
+</p>
+
+</div>
+
+</a>
+
+</div>
+
+
+<nav
+class="sidebar-menu"
+id="sidebar-menu">
+
+<a
+href="index.html"
+class="menu-item active"
+data-page="dashboard">
+
+<i
+data-lucide="layout-dashboard">
+
+</i>
+
+<span>
+
+Tableau de bord
+
+</span>
+
+</a>
+
+<a
+href="mangas.html"
+class="menu-item"
+data-page="mangas">
+
+<i
+data-lucide="book-open">
+
+</i>
+
+<span>
+
+Mangas
+
+</span>
+
+</a>
+
+<a
+href="chapters.html"
+class="menu-item"
+data-page="chapters">
+
+<i
+data-lucide="book-copy">
+
+</i>
+
+<span>
+
+Chapitres
+
+</span>
+
+</a>
+
+<a
+href="categories.html"
+class="menu-item"
+data-page="categories">
+
+<i
+data-lucide="folders">
+
+</i>
+
+<span>
+
+Catégories
+
+</span>
+
+</a>
+
+<a
+href="users.html"
+class="menu-item"
+data-page="users">
+
+<i
+data-lucide="users">
+
+</i>
+
+<span>
+
+Utilisateurs
+
+</span>
+
+</a>
+
+<a
+href="comments.html"
+class="menu-item"
+data-page="comments">
+
+<i
+data-lucide="message-square">
+
+</i>
+
+<span>
+
+Commentaires
+
+</span>
+
+</a>
+
+<a
+href="notifications.html"
+class="menu-item"
+data-page="notifications">
+
+<i
+data-lucide="bell">
+
+</i>
+
+<span>
+
+Notifications
+
+</span>
+
+<span
+id="notificationBadge"
+class="menu-badge">
+
+0
+
+</span>
+
+</a>
+
+<a
+href="reports.html"
+class="menu-item"
+data-page="reports">
+
+<i
+data-lucide="flag">
+
+</i>
+
+<span>
+
+Signalements
+
+</span>
+
+</a>
+
+<a
+href="statistics.html"
+class="menu-item"
+data-page="statistics">
+
+<i
+data-lucide="chart-column">
+
+</i>
+
+<span>
+
+Statistiques
+
+</span>
+
+</a>
+
+<a
+href="system.html"
+class="menu-item"
+data-page="system">
+
+<i
+data-lucide="database-backup">
+
+</i>
+
+<span>
+
+Sauvegardes
+
+</span>
+
+</a>
+
+<a
+href="settings.html"
+class="menu-item"
+data-page="settings">
+
+<i
+data-lucide="settings">
+
+</i>
+
+<span>
+
+Paramètres
+
+</span>
+
+</a>
+
+</nav>
+
+
+<div
+class="sidebar-footer">
+
+<div
+class="admin-mini-profile">
+
+<img
+
+id="sidebarAvatar"
+
+src="assets/default
+
+<!--==========================
+MAIN
+===========================-->
+
+<main class="main-content">
+
+<header class="topbar">
+
+<div class="topbar-left">
+
+<div class="page-title">
+
+<h1>
+
+Tableau de bord
+
+</h1>
+
+<p
+id="current-date">
+
+Chargement...
+
+</p>
+
+</div>
+
+</div>
+
+
+<div class="topbar-center">
+
+<div class="search-box">
+
+<i
+data-lucide="search">
+
+</i>
+
+<input
+
+type="search"
+
+id="globalSearch"
+
+placeholder="Rechercher un manga, un utilisateur..."
+
+autocomplete="off">
+
+</div>
+
+</div>
+
+
+<div class="topbar-right">
+
+<button
+
+type="button"
+
+id="themeButton"
+
+class="icon-button"
+
+title="Changer le thème">
+
+<i
+data-lucide="moon">
+
+</i>
+
+</button>
+
+
+<button
+
+type="button"
+
+id="notificationButton"
+
+class="icon-button"
+
+title="Notifications">
+
+<i
+data-lucide="bell">
+
+</i>
+
+<span
+
+id="topNotificationBadge"
+
+class="notification-badge">
+
+0
+
+</span>
+
+</button>
+
+
+<div
+
+class="admin-profile"
+
+id="admin-profile">
+
+<img
+
+id="admin-avatar"
+
+src="assets/default-avatar.png"
+
+alt="Administrateur">
+
+<div
+class="admin-info">
+
+<h4
+id="admin-name">
+
+Chargement...
+
+</h4>
+
+<p
+id="admin-role">
+
+Administrateur
+
+</p>
+
+</div>
+
+<i
+data-lucide="chevron-down">
+
+</i>
+
+</div>
+
+</div>
+
+</header>
+
+
+<!--==========================
+STATISTICS
+===========================-->
+
+<section class="stats-grid">
+
+<div
+class="stats-card primary">
+
+<div
+class="stats-icon">
+
+<i
+data-lucide="users">
+
+</i>
+
+</div>
+
+<div
+class="stats-content">
+
+<h3
+id="users-count">
+
+0
+
+</h3>
+
+<p>
+
+Utilisateurs
+
+</p>
+
+<small
+id="users-growth">
+
++0%
+
+</small>
+
+</div>
+
+</div>
+
+
+<div
+class="stats-card success">
+
+<div
+class="stats-icon">
+
+<i
+data-lucide="book-open">
+
+</i>
+
+</div>
+
+<div
+class="stats-content">
+
+<h3
+id="mangas-count">
+
+0
+
+</h3>
+
+<p>
+
+Mangas
+
+</p>
+
+<small
+id="mangas-growth">
+
++0%
+
+</small>
+
+</div>
+
+</div>
+
+
+<div
+class="stats-card warning">
+
+<div
+class="stats-icon">
+
+<i
+data-lucide="book-copy">
+
+</i>
+
+</div>
+
+<div
+class="stats-content">
+
+<h3
+id="chapters-count">
+
+0
+
+</h3>
+
+<p>
+
+Chapitres
+
+</p>
+
+<small
+id="chapters-growth">
+
++0%
+
+</small>
+
+</div>
+
+</div>
+
+
+<div
+class="stats-card info">
+
+<div
+class="stats-icon">
+
+<i
+data-lucide="message-square">
+
+</i>
+
+</div>
+
+<div
+class="stats-content">
+
+<h3
+id="comments-count">
+
+0
+
+</h3>
+
+<p>
+
+Commentaires
+
+</p>
+
+<small
+id="comments-growth">
+
++0%
+
+</small>
+
+</div>
+
+</div>
+
+
+<div
+class="stats-card danger">
+
+<div
+class="stats-icon">
+
+<i
+data-lucide="flag">
+
+</i>
+
+</div>
+
+<div
+class="stats-content">
+
+<h3
+id="reports-count">
+
+0
+
+</h3>
+
+<p>
+
+Signalements
+
+</p>
+
+<small
+id="reports-growth">
+
+0
+
+</small>
+
+</div>
+
+</div>
+
+
+<div
+class="stats-card dark">
+
+<div
+class="stats-icon">
+
+<i
+data-lucide="eye">
+
+</i>
+
+</div>
+
+<div
+class="stats-content">
+
+<h3
+id="views-count">
+
+0
+
+</h3>
+
+<p>
+
+Vues
+
+</p>
+
+<small
+id="views-growth">
+
++0%
+
+</small>
+
+</div>
+
+</div>
+
+</section>
+
+<!--==========================
+DASHBOARD CONTENT
+===========================-->
+
+<section class="dashboard-grid">
+
+<div class="dashboard-card">
+
+<div class="card-header">
+
+<h2>
+
+Activité récente
+
+</h2>
+
+<button
+
+id="refreshActivity"
+
+class="card-action">
+
+Actualiser
+
+</button>
+
+</div>
+
+<div
+
+id="recent-activity"
+
+class="card-content">
+
+<div class="loading">
+
+Chargement...
+
+</div>
+
+</div>
+
+</div>
+
+
+<div class="dashboard-card">
+
+<div class="card-header">
+
+<h2>
+
+Derniers mangas
+
+</h2>
+
+<a
+
+href="mangas.html"
+
+class="card-action">
+
+Voir tout
+
+</a>
+
+</div>
+
+<div
+
+id="latest-mangas"
+
+class="card-content">
+
+<div class="loading">
+
+Chargement...
+
+</div>
+
+</div>
+
+</div>
+
+</section>
+
+
+<section class="dashboard-grid">
+
+<div class="dashboard-card chart-card">
+
+<div class="card-header">
+
+<h2>
+
+Statistiques générales
+
+</h2>
+
+<select
+
+id="chartPeriod">
+
+<option value="7">
+
+7 jours
+
+</option>
+
+<option value="30" selected>
+
+30 jours
+
+</option>
+
+<option value="365">
+
+12 mois
+
+</option>
+
+</select>
+
+</div>
+
+<div class="chart-container">
+
+<canvas
+
+id="statisticsChart">
+
+</canvas>
+
+</div>
+
+</div>
+
+
+<div class="dashboard-card">
+
+<div class="card-header">
+
+<h2>
+
+Derniers utilisateurs
+
+</h2>
+
+<a
+
+href="users.html"
+
+class="card-action">
+
+Voir tout
+
+</a>
+
+</div>
+
+<div
+
+id="latest-users"
+
+class="card-content">
+
+<div class="loading">
+
+Chargement...
+
+</div>
+
+</div>
+
+</div>
+
+</section>
+
+</main>
+
+</div>
+
+<!--==========================
+SCRIPTS
+===========================-->
+
+<script
+src="https://cdn.jsdelivr.net/npm/chart.js">
+
+</script>
+
+<script
+src="js/helpers.js">
+
+</script>
+
+<script
+src="js/api.js">
+
+</script>
+
+<script
+src="js/auth.js">
+
+</script>
+
+<script
+src="js/dashboard.js">
+
+</script>
+
+<script>
+
+document.addEventListener(
+
+    "DOMContentLoaded",
+
+    async () => {
+
+        if (
+
+            window.lucide
+
+        ) {
+
+            lucide.createIcons();
+
+        }
+
+        try {
+
+            await protectPage(
+
+                [
+
+                    "admin",
+
+                    "super_admin"
+
+                ]
+
+            );
+
+            const user = await loadCurrentUser();
+
+            if (
+
+                user
+
+            ) {
+
+                document.getElementById(
+
+                    "admin-name"
+
+                ).textContent =
+
+                    user.username;
+
+                document.getElementById(
+
+                    "sidebarName"
+
+                ).textContent =
+
+                    user.username;
+
+                if (
+
+                    user.role
+
+                ) {
+
+                    document.getElementById(
+
+                        "admin-role"
+
+                    ).textContent =
+
+                        user.role.name;
+
+                    document.getElementById(
+
+                        "sidebarRole"
+
+                    ).textContent =
+
+                        user.role.name;
+
+                }
+
+                if (
+
+                    user.avatar
+
+                ) {
+
+                    document.getElementById(
+
+                        "admin-avatar"
+
+                    ).src =
+
+                        user.avatar;
+
+                    document.getElementById(
+
+                        "sidebarAvatar"
+
+                    ).src =
+
+                        user.avatar;
+
+                }
+
+            }
+
+            document.getElementById(
+
+                "logout-button"
+
+            ).addEventListener(
+
+                "click",
+
+                secureLogout
+
+            );
+
+            const today = new Date();
+
+            document.getElementById(
+
+                "current-date"
+
+            ).textContent =
+
+                today.toLocaleDateString(
+
+                    "fr-FR",
+
+                    {
+
+                        weekday: "long",
+
+                        day: "numeric",
+
+                        month: "long",
+
+                        year: "numeric"
+
+                    }
+
+                );
+
+            await loadDashboard();
+
+        }
+
+        catch (
+
+            error
+
+        ) {
+
+            console.error(
+
+                error
+
+            );
+
+        }
+
+    }
+
+);
+
+</script>
+
+</body>
+
+</html>

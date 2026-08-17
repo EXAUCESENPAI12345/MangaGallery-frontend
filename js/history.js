@@ -1,261 +1,73 @@
-/*==================================
-MANGA GALLERY
-HISTORY
-==================================*/
+const HISTORY_KEY = "manga_gallery_history";
 
-const tg = window.Telegram?.WebApp;
-
-if(tg){
-
-    tg.ready();
-
-    tg.expand();
-
+function getHistory() {
+    return JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
 }
 
-const historyList =
-document.getElementById("history-list");
+function saveHistory(list) {
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, 100)));
+}
 
-const searchInput =
-document.getElementById("history-search");
-
-const filterButtons =
-document.querySelectorAll(".filter-button");
-
-const loadingView =
-document.getElementById("loading-view");
-
-const emptyView =
-document.getElementById("empty-view");
-
-const actionsBar =
-document.getElementById("history-actions");
-
-let historyData = [];
-
+const historyList = document.getElementById("history-list");
+const searchInput = document.getElementById("history-search");
+const filterButtons = document.querySelectorAll(".filter-button");
+const loadingView = document.getElementById("loading-view");
+const emptyView = document.getElementById("empty-view");
+const actionsBar = document.getElementById("history-actions");
 let currentFilter = "all";
 
+function renderHistory() {
+    const q = searchInput?.value.trim().toLowerCase() || "";
+    const items = getHistory().filter(item => {
+        const textMatch = !q || String(item.title || "").toLowerCase().includes(q);
+        return textMatch;
+    });
 
-/*==================================
-LOADING
-==================================*/
+    historyList.innerHTML = items.length ? items.map(item => `
+        <article class="history-card" data-id="${item.id}">
+            <img src="${item.cover || 'assets/logo.png'}" alt="">
+            <div>
+                <h3>${escapeHtml(item.title)}</h3>
+                <p>${item.chapter ? `Chapitre ${escapeHtml(item.chapter)}` : "Lecture récente"}</p>
+            </div>
+            <button class="continue-reading" data-id="${item.id}">Lire</button>
+        </article>
+    `).join("") : "";
 
-function showLoading(){
+    emptyView?.classList.toggle("hidden", items.length > 0);
+    actionsBar?.classList.toggle("hidden", items.length === 0);
 
-loadingView.classList.remove("hidden");
-
-emptyView.classList.add("hidden");
-
-historyList.innerHTML = "";
-
+    document.querySelectorAll(".continue-reading").forEach(button => {
+        button.addEventListener("click", event => {
+            event.stopPropagation();
+            location.href = `reader.html?id=${encodeURIComponent(button.dataset.id)}`;
+        });
+    });
 }
 
+searchInput?.addEventListener("input", renderHistory);
 
-function hideLoading(){
+filterButtons.forEach(button => {
+    button.addEventListener("click", () => {
+        filterButtons.forEach(b => b.classList.remove("active"));
+        button.classList.add("active");
+        currentFilter = button.dataset.filter || "all";
+        renderHistory();
+    });
+});
 
-loadingView.classList.add("hidden");
-
-}
-
-
-/*==================================
-LOAD HISTORY
-==================================*/
-
-async function loadHistory(){
-
-showLoading();
-
-/*
-
-Le backend chargera ici :
-
-- L'historique
-- La progression
-- Les chapitres
-- Les informations
-
-*/
-
-hideLoading();
-
-}
-
-
-/*==================================
-SEARCH
-==================================*/
-
-searchInput.addEventListener(
-
-"input",
-
-()=>{
-
-renderHistory();
-
-}
-
+document.getElementById("clear-history")?.addEventListener(
+    "click",
+    () => {
+        saveHistory([]);
+        renderHistory();
+    }
 );
 
-
-/*==================================
-FILTERS
-==================================*/
-
-filterButtons.forEach(button=>{
-
-button.addEventListener(
-
-"click",
-
-()=>{
-
-filterButtons.forEach(item=>{
-
-item.classList.remove("active");
-
-});
-
-button.classList.add("active");
-
-currentFilter =
-
-button.dataset.filter;
-
-renderHistory();
-
+function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, ch => ({
+        "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"
+    }[ch]));
 }
 
-);
-
-});
-
-
-/*==================================
-RENDER
-==================================*/
-
-function renderHistory(){
-
-historyList.innerHTML = "";
-
-/*
-
-Les cartes seront générées ici
-à partir des données du backend.
-
-*/
-
-}
-
-/*==================================
-CONTINUE READING
-==================================*/
-
-function continueReading(mangaId){
-
-window.location.href =
-
-`reader.html?id=${encodeURIComponent(mangaId)}`;
-
-}
-
-
-/*==================================
-REMOVE HISTORY
-==================================*/
-
-function removeHistory(itemId){
-
-/*
-
-Le backend supprimera ici
-l'élément sélectionné
-de l'historique.
-
-*/
-
-}
-
-
-/*==================================
-CLEAR HISTORY
-==================================*/
-
-document
-.getElementById("clear-history")
-.addEventListener("click",()=>{
-
-/*
-
-Le backend supprimera ici
-tout l'historique
-de lecture.
-
-*/
-
-});
-
-
-/*==================================
-EMPTY
-==================================*/
-
-function showEmpty(message=""){
-
-loadingView.classList.add("hidden");
-
-historyList.innerHTML = "";
-
-actionsBar.classList.add("hidden");
-
-emptyView.classList.remove("hidden");
-
-document.getElementById(
-
-"empty-message"
-
-).textContent = message;
-
-}
-
-
-/*==================================
-DISPLAY ACTIONS
-==================================*/
-
-function updateActions(hasHistory){
-
-if(hasHistory){
-
-actionsBar.classList.remove("hidden");
-
-}else{
-
-actionsBar.classList.add("hidden");
-
-}
-
-}
-
-
-/*==================================
-START
-==================================*/
-
-document.addEventListener(
-
-"DOMContentLoaded",
-
-()=>{
-
-loadHistory();
-
-if(window.lucide){
-
-lucide.createIcons();
-
-}
-
-});
+document.addEventListener("DOMContentLoaded", renderHistory);

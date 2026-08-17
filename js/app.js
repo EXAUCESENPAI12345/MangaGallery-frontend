@@ -50,7 +50,7 @@ window.addEventListener("load",()=>{
 
 setTimeout(()=>{
 
-splashScreen.classList.add("hide");
+splashScreen?.classList.add("hide");
 
 },1800);
 
@@ -134,9 +134,11 @@ user.username
 
 if(user.photo_url){
 
-drawerAvatar.src =
+drawerAvatar.src = user.photo_url;
 
-user.photo_url;
+} else if (drawerAvatar) {
+
+drawerAvatar.src = "assets/logo.png";
 
 }
 

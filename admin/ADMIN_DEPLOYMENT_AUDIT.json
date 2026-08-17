@@ -1,0 +1,16 @@
+{
+  "python_syntax_errors": [],
+  "missing_js_references": [
+    [
+      "index.html",
+      "https://cdn.jsdelivr.net/npm/chart.js"
+    ],
+    [
+      "index.html",
+      "https://cdn.jsdelivr.net/npm/chart.js"
+    ]
+  ],
+  "api_base": "https://mangagallery-backend.onrender.com/api",
+  "endpoint_prefix_aligned": true,
+  "admin_auth": "single admin role enforced by backend"
+}

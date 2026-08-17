@@ -1,259 +1,83 @@
-/*==================================
-MANGA GALLERY
-FAVORITES
-==================================*/
+const FAVORITES_KEY = "manga_gallery_favorites";
 
-const tg = window.Telegram?.WebApp;
-
-if(tg){
-
-    tg.ready();
-
-    tg.expand();
-
+function getFavorites() {
+    return JSON.parse(localStorage.getItem(FAVORITES_KEY) || "[]");
 }
 
-const favoritesList =
-document.getElementById("favorites-list");
+function saveFavorites(list) {
+    localStorage.setItem(FAVORITES_KEY, JSON.stringify(list.slice(0, 100)));
+}
 
-const searchInput =
-document.getElementById("favorites-search");
-
-const filterButtons =
-document.querySelectorAll(".filter-button");
-
-const loadingView =
-document.getElementById("loading-view");
-
-const emptyView =
-document.getElementById("empty-view");
-
-const actionsBar =
-document.getElementById("favorites-actions");
-
-let favoritesData = [];
-
+const favoritesList = document.getElementById("favorites-list");
+const searchInput = document.getElementById("favorites-search");
+const filterButtons = document.querySelectorAll(".filter-button");
+const loadingView = document.getElementById("loading-view");
+const emptyView = document.getElementById("empty-view");
+const actionsBar = document.getElementById("favorites-actions");
 let currentFilter = "all";
 
+function renderFavorites() {
+    const query = searchInput?.value.trim().toLowerCase() || "";
+    const items = getFavorites().filter(item => {
+        const textMatch = !query || String(item.title || "").toLowerCase().includes(query);
+        const typeMatch = currentFilter === "all" || String(item.type || "").toLowerCase() === currentFilter;
+        return textMatch && typeMatch;
+    });
 
-/*==================================
-LOADING
-==================================*/
+    favoritesList.innerHTML = items.length ? items.map(item => `
+        <article class="favorite-card" data-id="${item.id}">
+            <img src="${item.cover || 'assets/logo.png'}" alt="">
+            <div>
+                <h3>${escapeHtml(item.title)}</h3>
+                <p>${escapeHtml(item.type || "Manga")}</p>
+            </div>
+            <button class="remove-favorite" data-id="${item.id}">×</button>
+        </article>
+    `).join("") : "";
 
-function showLoading(){
+    emptyView?.classList.toggle("hidden", items.length > 0);
+    actionsBar?.classList.toggle("hidden", items.length === 0);
 
-loadingView.classList.remove("hidden");
+    document.querySelectorAll(".favorite-card").forEach(card => {
+        card.addEventListener("click", event => {
+            if (event.target.closest(".remove-favorite")) return;
+            location.href = `manga.html?id=${encodeURIComponent(card.dataset.id)}`;
+        });
+    });
 
-emptyView.classList.add("hidden");
-
-favoritesList.innerHTML = "";
-
+    document.querySelectorAll(".remove-favorite").forEach(button => {
+        button.addEventListener("click", event => {
+            event.stopPropagation();
+            const id = button.dataset.id;
+            saveFavorites(getFavorites().filter(item => String(item.id) !== String(id)));
+            renderFavorites();
+        });
+    });
 }
 
+searchInput?.addEventListener("input", renderFavorites);
 
-function hideLoading(){
+filterButtons.forEach(button => {
+    button.addEventListener("click", () => {
+        filterButtons.forEach(b => b.classList.remove("active"));
+        button.classList.add("active");
+        currentFilter = button.dataset.filter || "all";
+        renderFavorites();
+    });
+});
 
-loadingView.classList.add("hidden");
-
-}
-
-
-/*==================================
-LOAD FAVORITES
-==================================*/
-
-async function loadFavorites(){
-
-showLoading();
-
-/*
-
-Le backend chargera ici :
-
-- Les favoris
-- Le type
-- Les couvertures
-- Les informations
-
-*/
-
-hideLoading();
-
-}
-
-
-/*==================================
-SEARCH
-==================================*/
-
-searchInput.addEventListener(
-
-"input",
-
-()=>{
-
-renderFavorites();
-
-}
-
+document.getElementById("clear-favorites")?.addEventListener(
+    "click",
+    () => {
+        saveFavorites([]);
+        renderFavorites();
+    }
 );
 
-
-/*==================================
-FILTERS
-==================================*/
-
-filterButtons.forEach(button=>{
-
-button.addEventListener(
-
-"click",
-
-()=>{
-
-filterButtons.forEach(item=>{
-
-item.classList.remove("active");
-
-});
-
-button.classList.add("active");
-
-currentFilter =
-
-button.dataset.filter;
-
-renderFavorites();
-
+function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, ch => ({
+        "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"
+    }[ch]));
 }
 
-);
-
-});
-
-
-/*==================================
-RENDER
-==================================*/
-
-function renderFavorites(){
-
-favoritesList.innerHTML = "";
-
-/*
-
-Les cartes seront créées ici
-à partir des données du backend.
-
-*/
-
-}
-
-/*==================================
-REMOVE FAVORITE
-==================================*/
-
-function removeFavorite(itemId){
-
-/*
-
-Le backend supprimera ici
-le favori sélectionné.
-
-*/
-
-}
-
-
-/*==================================
-CLEAR FAVORITES
-==================================*/
-
-document
-.getElementById("clear-favorites")
-.addEventListener("click",()=>{
-
-/*
-
-Le backend supprimera ici
-tous les favoris.
-
-*/
-
-});
-
-
-/*==================================
-EMPTY
-==================================*/
-
-function showEmpty(message=""){
-
-loadingView.classList.add("hidden");
-
-favoritesList.innerHTML = "";
-
-actionsBar.classList.add("hidden");
-
-emptyView.classList.remove("hidden");
-
-document.getElementById(
-
-"empty-message"
-
-).textContent = message;
-
-}
-
-
-/*==================================
-DISPLAY ACTIONS
-==================================*/
-
-function updateActions(hasFavorites){
-
-if(hasFavorites){
-
-actionsBar.classList.remove("hidden");
-
-}else{
-
-actionsBar.classList.add("hidden");
-
-}
-
-}
-
-
-/*==================================
-OPEN MANGA
-==================================*/
-
-function openManga(mangaId){
-
-window.location.href =
-
-`manga.html?id=${encodeURIComponent(mangaId)}`;
-
-}
-
-
-/*==================================
-START
-==================================*/
-
-document.addEventListener(
-
-"DOMContentLoaded",
-
-()=>{
-
-loadFavorites();
-
-if(window.lucide){
-
-lucide.createIcons();
-
-}
-
-});
+document.addEventListener("DOMContentLoaded", renderFavorites);

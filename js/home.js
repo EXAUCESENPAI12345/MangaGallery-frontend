@@ -1,339 +1,186 @@
-/*==================================
+/*
+==================================
 MANGA GALLERY
 HOME
-==================================*/
+==================================
+*/
 
-const heroSlider =
-document.getElementById("hero-slider");
+const heroSlider = document.getElementById("hero-slider");
+const continueContainer = document.getElementById("continue-container");
+const popularContainer = document.getElementById("popular-container");
+const latestContainer = document.getElementById("latest-container");
+const webtoonContainer = document.getElementById("webtoon-container");
+const recommendedContainer = document.getElementById("recommended-container");
+const updatesContainer = document.getElementById("updates-container");
 
-const continueContainer =
-document.getElementById("continue-container");
-
-const popularContainer =
-document.getElementById("popular-container");
-
-const latestContainer =
-document.getElementById("latest-container");
-
-const webtoonContainer =
-document.getElementById("webtoon-container");
-
-const recommendedContainer =
-document.getElementById("recommended-container");
-
-
-async function loadHome(){
-
-try{
-
-const response =
-await apiGet("/home");
-
-if(!response.ok){
-
-throw new Error("Erreur API");
-
+function toMangaItem(item) {
+    const categories = item.categories || item.genres || item.category || [];
+    return {
+        ...item,
+        title: item.title || item.name || "Sans titre",
+        cover: item.cover_url || item.cover || item.image || item.thumbnail || "assets/logo.png",
+        description: item.description || item.synopsis || "",
+        rating: item.rating ?? item.score ?? "",
+        chapter: item.latest_chapter || item.chapter || item.chapter_count || "",
+        type: item.type || "manga",
+        status: item.status || "Disponible",
+        author: item.author || item.author_name || "",
+        categories: Array.isArray(categories) ? categories : [categories].filter(Boolean)
+    };
 }
 
-const data =
-await response.json();
-
-renderHero(data.hero);
-
-renderContinue(data.continueReading);
-
-renderPopular(data.popular);
-
-renderLatest(data.latest);
-
-renderWebtoons(data.webtoons);
-
-renderRecommended(data.recommended);
-
-}catch(error){
-
-console.error(error);
-
+function normaliseMangas(payload) {
+    return extractItems(payload).map(toMangaItem);
 }
 
+function emptyMessage(container, message = "Aucun manga disponible pour le moment.") {
+    if (!container) return;
+    container.innerHTML = `
+        <div class="empty-view">
+            <div class="empty-icon">📚</div>
+            <h3>${message}</h3>
+            <p>Les mangas seront ajoutés depuis le panneau d'administration.</p>
+        </div>
+    `;
 }
 
+function createCard(item) {
+    return `
+        <article class="manga-card"
+            onclick="location.href='manga.html?id=${encodeURIComponent(item.id)}'">
+            <div class="manga-cover">
+                <img src="${item.cover}" alt="${escapeHtml(item.title)}"
+                     onerror="this.src='assets/logo.png'">
+                ${item.badge ? `<span class="manga-badge">${escapeHtml(item.badge)}</span>` : ""}
+                ${item.rating !== "" ? `
+                    <div class="manga-rating">
+                        <i data-lucide="star"></i>
+                        <span>${escapeHtml(item.rating)}</span>
+                    </div>` : ""}
+            </div>
+            <div class="manga-info">
+                <h3 class="manga-title">${escapeHtml(item.title)}</h3>
+                <p class="manga-chapter">
+                    ${item.chapter ? `Chapitre ${escapeHtml(item.chapter)}` : "Disponible"}
+                </p>
+                <div class="manga-meta">
+                    <span class="manga-status">${escapeHtml(item.status)}</span>
+                    <span class="manga-type">${escapeHtml(item.type)}</span>
+                </div>
+            </div>
+        </article>
+    `;
+}
 
-function renderHero(list){
+function renderList(container, list) {
+    if (!container) return;
+    if (!list.length) {
+        emptyMessage(container);
+        return;
+    }
+    container.innerHTML = list.map(createCard).join("");
+    if (window.lucide) lucide.createIcons();
+}
 
-heroSlider.innerHTML="";
+function renderHero(list) {
+    if (!heroSlider) return;
 
-list.forEach(item=>{
+    const heroes = list.slice(0, 4);
+    heroSlider.innerHTML = heroes.length
+        ? heroes.map(item => `
+            <div class="swiper-slide">
+                <div class="hero-card">
+                    <img src="${item.cover}" alt="${escapeHtml(item.title)}"
+                         onerror="this.src='assets/logo.png'">
+                    <div class="hero-overlay">
+                        <h2>${escapeHtml(item.title)}</h2>
+                        <p>${escapeHtml(item.description)}</p>
+                        <a href="manga.html?id=${encodeURIComponent(item.id)}"
+                           class="hero-button">
+                            <i data-lucide="play"></i>
+                            <span>Voir le manga</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        `).join("")
+        : "";
 
-heroSlider.insertAdjacentHTML(
+    if (window.lucide) lucide.createIcons();
+}
 
-"beforeend",
+function renderContinue() {
+    const history = JSON.parse(
+        localStorage.getItem("manga_gallery_history") || "[]"
+    );
+    renderList(continueContainer, history.slice(0, 6).map(toMangaItem));
+}
 
-`
-<div class="swiper-slide">
+function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, ch => ({
+        "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"
+    }[ch]));
+}
 
-<div class="hero-card">
+async function loadHome() {
+    try {
+        const payload = await apiGet("/mangas", { page: 1 });
+        const mangas = normaliseMangas(payload);
 
-<img
-src="${item.cover}"
-alt="${item.title}">
+        renderHero(mangas);
+        renderContinue();
 
-<div class="hero-overlay">
+        const popular = [...mangas].sort(
+            (a, b) => Number(b.rating || 0) - Number(a.rating || 0)
+        );
 
-<h2>${item.title}</h2>
+        const latest = [...mangas].reverse();
+        const webtoons = mangas.filter(
+            item => String(item.type).toLowerCase().includes("webtoon")
+        );
 
-<p>${item.description}</p>
+        renderList(popularContainer, popular.slice(0, 12));
+        renderList(latestContainer, latest.slice(0, 12));
+        renderList(
+            webtoonContainer,
+            webtoons.slice(0, 12)
+        );
+        renderList(
+            recommendedContainer,
+            popular.slice(0, 8)
+        );
+        renderList(
+            updatesContainer,
+            latest.slice(0, 8)
+        );
+    } catch (error) {
+        console.error("Home API:", error);
+        [
+            popularContainer,
+            latestContainer,
+            webtoonContainer,
+            recommendedContainer,
+            updatesContainer
+        ].forEach(container => emptyMessage(container, "Backend indisponible."));
+    }
+}
 
-<a
-href="pages/reader.html?id=${item.id}"
-class="hero-button">
+document.addEventListener("DOMContentLoaded", async () => {
+    await loadHome();
 
-<i data-lucide="play"></i>
-
-<span>Lire</span>
-
-</a>
-
-</div>
-
-</div>
-
-</div>
-`
-
-);
-
+    if (window.Swiper && document.querySelector(".heroSwiper")) {
+        new Swiper(".heroSwiper", {
+            loop: true,
+            speed: 700,
+            spaceBetween: 20,
+            autoplay: {
+                delay: 4000,
+                disableOnInteraction: false
+            },
+            pagination: {
+                el: ".swiper-pagination",
+                clickable: true
+            }
+        });
+    }
 });
-
-lucide.createIcons();
-
-}
-
-
-function createCard(item){
-
-return `
-
-<div
-class="manga-card"
-onclick="location.href='pages/manga.html?id=${item.id}'">
-
-<div class="manga-cover">
-
-<img
-src="${item.cover}"
-alt="${item.title}">
-
-<span class="manga-badge">
-
-${item.badge}
-
-</span>
-
-<div class="manga-rating">
-
-<i data-lucide="star"></i>
-
-<span>${item.rating}</span>
-
-</div>
-
-</div>
-
-<div class="manga-info">
-
-<h3 class="manga-title">
-
-${item.title}
-
-</h3>
-
-<p class="manga-chapter">
-
-${item.chapter}
-
-</p>
-
-<div class="manga-meta">
-
-<span class="manga-status">
-
-${item.status}
-
-</span>
-
-<span class="manga-type">
-
-${item.type}
-
-</span>
-
-</div>
-
-</div>
-
-</div>
-
-`;
-
-}
-
-/*==================================
-HOME RENDER
-==================================*/
-
-function renderContinue(list){
-
-continueContainer.innerHTML="";
-
-list.forEach(item=>{
-
-continueContainer.insertAdjacentHTML(
-
-"beforeend",
-
-createCard(item)
-
-);
-
-});
-
-lucide.createIcons();
-
-}
-
-function renderPopular(list){
-
-popularContainer.innerHTML="";
-
-list.forEach(item=>{
-
-popularContainer.insertAdjacentHTML(
-
-"beforeend",
-
-createCard(item)
-
-);
-
-});
-
-lucide.createIcons();
-
-}
-
-function renderLatest(list){
-
-latestContainer.innerHTML="";
-
-list.forEach(item=>{
-
-latestContainer.insertAdjacentHTML(
-
-"beforeend",
-
-createCard(item)
-
-);
-
-});
-
-lucide.createIcons();
-
-}
-
-function renderWebtoons(list){
-
-webtoonContainer.innerHTML="";
-
-list.forEach(item=>{
-
-webtoonContainer.insertAdjacentHTML(
-
-"beforeend",
-
-createCard(item)
-
-);
-
-});
-
-lucide.createIcons();
-
-}
-
-function renderRecommended(list){
-
-recommendedContainer.innerHTML="";
-
-list.forEach(item=>{
-
-recommendedContainer.insertAdjacentHTML(
-
-"beforeend",
-
-createCard(item)
-
-);
-
-});
-
-lucide.createIcons();
-
-}
-
-
-/*==================================
-SWIPER
-==================================*/
-
-function initHeroSlider(){
-
-new Swiper(".heroSwiper",{
-
-loop:true,
-
-speed:700,
-
-spaceBetween:20,
-
-grabCursor:true,
-
-autoplay:{
-
-delay:4000,
-
-disableOnInteraction:false
-
-},
-
-pagination:{
-
-el:".swiper-pagination",
-
-clickable:true
-
-}
-
-});
-
-}
-
-
-/*==================================
-INITIALISATION
-==================================*/
-
-document.addEventListener(
-
-"DOMContentLoaded",
-
-async()=>{
-
-await loadHome();
-
-initHeroSlider();
-
-}
-
-);

@@ -1,352 +1,195 @@
-/*==================================
+/*
+==================================
 MANGA GALLERY
 READER
-==================================*/
-
-const tg = window.Telegram?.WebApp;
-
-if (tg) {
-
-    tg.ready();
-
-    tg.expand();
-
-}
-
-const mangaTitle =
-document.getElementById("manga-title");
-
-const chapterTitle =
-document.getElementById("chapter-title");
-
-const readerPages =
-document.getElementById("reader-pages");
-
-const loadingView =
-document.getElementById("reader-loading");
-
-const favoriteButton =
-document.getElementById("favorite-button");
-
-const menuButton =
-document.getElementById("settings-button");
-
-const readerMenu =
-document.getElementById("reader-menu");
-
-const backToTop =
-document.getElementById("back-to-top");
-
-let chapterData = null;
-
-
-/*==================================
-PARAMS
-==================================*/
-
-const params = new URLSearchParams(
-
-window.location.search
-
-);
-
-const mangaId =
-
-params.get("id");
-
-
-/*==================================
-LOADING
-==================================*/
-
-function showLoading(){
-
-loadingView.classList.remove("hidden");
-
-readerPages.classList.add("hidden");
-
-}
-
-function hideLoading(){
-
-loadingView.classList.add("hidden");
-
-readerPages.classList.remove("hidden");
-
-}
-
-
-/*==================================
-LOAD CHAPTER
-==================================*/
-
-async function loadChapter(){
-
-showLoading();
-
-/*
-Le backend chargera ici :
-
-- manga
-- chapitre
-- pages
-- navigation
-
+==================================
 */
 
-hideLoading();
+const readerParams = new URLSearchParams(window.location.search);
+const mangaId = readerParams.get("id");
+let chapterId = readerParams.get("chapter");
+let chapterData = null;
 
+const mangaTitle = document.getElementById("manga-title");
+const chapterTitle = document.getElementById("chapter-title");
+const readerPages = document.getElementById("reader-pages");
+const loadingView = document.getElementById("reader-loading");
+const favoriteButton = document.getElementById("favorite-button");
+const menuButton = document.getElementById("settings-button");
+const readerMenu = document.getElementById("reader-menu");
+const backToTop = document.getElementById("back-to-top");
+
+function setLoading(value) {
+    loadingView?.classList.toggle("hidden", !value);
+    readerPages?.classList.toggle("hidden", value);
 }
 
+function rememberHistory(chapter, manga) {
+    if (!manga) return;
 
-/*==================================
-RENDER
-==================================*/
+    const history = JSON.parse(
+        localStorage.getItem("manga_gallery_history") || "[]"
+    ).filter(item => String(item.id) !== String(manga.id));
 
+    history.unshift({
+        id: manga.id,
+        title: manga.title || manga.name || "Manga",
+        cover: manga.cover_url || manga.cover || manga.image || "assets/logo.png",
+        type: manga.type || "manga",
+        chapter: chapter?.title || chapter?.number || chapter?.chapter_number || ""
+    });
 
-"beforeend",
+    localStorage.setItem(
+        "manga_gallery_history",
+        JSON.stringify(history.slice(0, 100))
+    );
+}
 
-`
+async function loadChapter() {
+    if (!mangaId) {
+        setLoading(false);
+        return;
+    }
 
-<img
+    setLoading(true);
 
-src="${page}"
+    try {
+        const chaptersPayload = await apiGet("/chapters", {
+            manga_id: mangaId,
+            page: 1
+        });
 
-loading="lazy"
+        const chapters = extractItems(chaptersPayload);
 
-alt="Page du manga">
+        if (!chapterId) {
+            chapterId = chapters[0]?.id;
+        }
 
-`
+        if (!chapterId) {
+            throw new Error("Aucun chapitre disponible.");
+        }
 
+        const chapterPayload = await apiGet(`/chapters/${encodeURIComponent(chapterId)}`);
+        const chapter = extractObject(chapterPayload);
+        const readPayload = await apiGet(`/chapters/${encodeURIComponent(chapterId)}/read`);
+        const readData = extractObject(readPayload);
+
+        // pages are returned by chapter.to_dict() in the /read response.
+        const pages = Array.isArray(readData.pages)
+            ? readData.pages
+            : (Array.isArray(chapter.pages) ? chapter.pages : []);
+
+        chapterData = {
+            ...chapter,
+            ...readData,
+            pages
+        };
+
+        const mangaPayload = await apiGet(`/mangas/${encodeURIComponent(mangaId)}`);
+        const manga = extractObject(mangaPayload);
+
+        mangaTitle.textContent = manga.title || manga.name || "Manga";
+        chapterTitle.textContent =
+            chapter.title ||
+            `Chapitre ${chapter.number ?? chapter.chapter_number ?? chapterId}`;
+
+        readerPages.innerHTML = pages.length
+            ? pages.map(page => {
+                const src = typeof page === "string"
+                    ? page
+                    : (page.image_url || page.url || page.image || page.path || "");
+                return src
+                    ? `<img src="${src}" loading="lazy" alt="Page du manga"
+                           onerror="this.style.display='none'">`
+                    : "";
+            }).join("")
+            : `<div class="empty-view"><h3>Pages indisponibles</h3><p>Ce chapitre n'a pas encore de pages publiées.</p></div>`;
+
+        rememberHistory(chapter, manga);
+        setLoading(false);
+    } catch (error) {
+        console.error("Reader:", error);
+        readerPages.innerHTML =
+            `<div class="empty-view"><h3>Lecture indisponible</h3><p>${escapeHtml(error.message)}</p></div>`;
+        setLoading(false);
+    }
+}
+
+function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, ch => ({
+        "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"
+    }[ch]));
+}
+
+document.getElementById("previous-chapter")?.addEventListener(
+    "click",
+    () => {
+        if (chapterData?.previous?.id) {
+            location.href = `reader.html?id=${encodeURIComponent(mangaId)}&chapter=${encodeURIComponent(chapterData.previous.id)}`;
+        }
+    }
 );
 
-});
-
-}
-
-/*==================================
-CHAPTER NAVIGATION
-==================================*/
-
-document
-.getElementById("previous-chapter")
-.addEventListener("click",()=>{
-
-if(!chapterData?.previous){
-
-return;
-
-}
-
-window.location.href=
-
-`reader.html?id=${chapterData.previous}`;
-
-});
-
-
-document
-.getElementById("next-chapter")
-.addEventListener("click",()=>{
-
-if(!chapterData?.next){
-
-return;
-
-}
-
-window.location.href=
-
-`reader.html?id=${chapterData.next}`;
-
-});
-
-
-/*==================================
-FAVORITE
-==================================*/
-
-favoriteButton.addEventListener(
-
-"click",
-
-()=>{
-
-favoriteButton.classList.toggle("active");
-
-favoriteButton.innerHTML=
-
-favoriteButton.classList.contains("active")
-
-? '<i data-lucide="heart-off"></i>'
-
-: '<i data-lucide="heart"></i>';
-
-lucide.createIcons();
-
-}
-
+document.getElementById("next-chapter")?.addEventListener(
+    "click",
+    () => {
+        if (chapterData?.next?.id) {
+            location.href = `reader.html?id=${encodeURIComponent(mangaId)}&chapter=${encodeURIComponent(chapterData.next.id)}`;
+        }
+    }
 );
 
+favoriteButton?.addEventListener("click", () => {
+    window.location.href = `manga.html?id=${encodeURIComponent(mangaId)}`;
+});
 
-/*==================================
-READER MENU
-==================================*/
+menuButton?.addEventListener("click", () => {
+    readerMenu?.classList.toggle("hidden");
+});
 
-menuButton.addEventListener(
+document.addEventListener("click", event => {
+    if (
+        readerMenu &&
+        menuButton &&
+        !readerMenu.contains(event.target) &&
+        !menuButton.contains(event.target)
+    ) {
+        readerMenu.classList.add("hidden");
+    }
+});
 
-"click",
-
-()=>{
-
-readerMenu.classList.toggle("hidden");
-
-}
-
+document.getElementById("fullscreen-button")?.addEventListener(
+    "click",
+    () => {
+        if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen?.();
+        } else {
+            document.exitFullscreen?.();
+        }
+    }
 );
 
-document.addEventListener(
-
-"click",
-
-(event)=>{
-
-if(
-
-!readerMenu.contains(event.target)
-
-&&
-
-!menuButton.contains(event.target)
-
-){
-
-readerMenu.classList.add("hidden");
-
-}
-
-}
-
+document.getElementById("bookmark-button")?.addEventListener(
+    "click",
+    () => {
+        if (chapterId) {
+            localStorage.setItem(
+                `manga_gallery_bookmark_${mangaId}`,
+                chapterId
+            );
+            if (typeof showToast === "function") {
+                showToast("Chapitre enregistré.");
+            }
+        }
+    }
 );
 
-
-/*==================================
-FULLSCREEN
-==================================*/
-
-document
-.getElementById("fullscreen-button")
-.addEventListener("click",()=>{
-
-if(!document.fullscreenElement){
-
-document.documentElement.requestFullscreen();
-
-}else{
-
-document.exitFullscreen();
-
-}
-
-});
-
-
-/*==================================
-BOOKMARK
-==================================*/
-
-document
-.getElementById("bookmark-button")
-.addEventListener("click",()=>{
-
-localStorage.setItem(
-
-`reader-${mangaId}`,
-
-chapterData.chapter
-
+backToTop?.addEventListener(
+    "click",
+    () => window.scrollTo({ top: 0, behavior: "smooth" })
 );
 
+document.addEventListener("DOMContentLoaded", () => {
+    loadChapter();
+    if (window.lucide) lucide.createIcons();
 });
-
-
-/*==================================
-BACK TO TOP
-==================================*/
-
-backToTop.addEventListener(
-
-"click",
-
-()=>{
-
-window.scrollTo({
-
-top:0,
-
-behavior:"smooth"
-
-});
-
-});
-
-
-/*==================================
-AUTO HIDE HEADER
-==================================*/
-
-let lastScroll = 0;
-
-const header =
-
-document.querySelector(".reader-header");
-
-window.addEventListener(
-
-"scroll",
-
-()=>{
-
-const current =
-
-window.scrollY;
-
-if(current > lastScroll && current > 100){
-
-header.style.transform=
-
-"translateY(-100%)";
-
-}else{
-
-header.style.transform=
-
-"translateY(0)";
-
-}
-
-lastScroll = current;
-
-});
-
-
-/*==================================
-START
-==================================*/
-
-document.addEventListener(
-
-"DOMContentLoaded",
-
-()=>{
-
-loadChapter();
-
-if(window.lucide){
-
-lucide.createIcons();
-
-}
-
-}
-);

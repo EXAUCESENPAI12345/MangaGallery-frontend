@@ -1,516 +1,190 @@
 /*
 ==================================
 MANGA GALLERY
-API CLIENT
+PUBLIC API CLIENT
 ==================================
+
+Backend:
+https://mangagallery-backend.onrender.com
+
+Public frontend does not require an account.
+JWT helpers are kept only for future authenticated features.
 */
 
 const API_BASE_URL =
-    window.location.hostname === "localhost"
-        ? "http://127.0.0.1:5000/api"
-        : "https://mangagallery-backend.onrender.com/api";
-
-
-/*
-==================================
-TOKEN
-==================================
-*/
+    "https://mangagallery-backend.onrender.com/api";
 
 function getAccessToken() {
-
-    return localStorage.getItem(
-        "access_token"
-    );
-
+    return localStorage.getItem("access_token") || "";
 }
-
 
 function getRefreshToken() {
-
-    return localStorage.getItem(
-        "refresh_token"
-    );
-
+    return localStorage.getItem("refresh_token") || "";
 }
 
-
-function saveTokens(
-
-    accessToken,
-
-    refreshToken
-
-) {
-
-    if (accessToken) {
-
-        localStorage.setItem(
-
-            "access_token",
-
-            accessToken
-
-        );
-
-    }
-
-    if (refreshToken) {
-
-        localStorage.setItem(
-
-            "refresh_token",
-
-            refreshToken
-
-        );
-
-    }
-
+function saveTokens(accessToken, refreshToken) {
+    if (accessToken) localStorage.setItem("access_token", accessToken);
+    if (refreshToken) localStorage.setItem("refresh_token", refreshToken);
 }
-
 
 function clearTokens() {
-
-    localStorage.removeItem(
-
-        "access_token"
-
-    );
-
-    localStorage.removeItem(
-
-        "refresh_token"
-
-    );
-
+    localStorage.removeItem("access_token");
+    localStorage.removeItem("refresh_token");
 }
 
+function buildUrl(endpoint, params = {}) {
+    const clean = String(endpoint || "").replace(/^\/+/, "");
+    const url = new URL(`${API_BASE_URL.replace(/\/+$/, "")}/${clean}`);
+    Object.entries(params || {}).forEach(([key, value]) => {
+        if (value !== undefined && value !== null && value !== "") {
+            url.searchParams.set(key, value);
+        }
+    });
+    return url.toString();
+}
 
-/*
-==================================
-HEADERS
-==================================
-*/
+async function apiRequest(endpoint, options = {}, params = {}) {
+    const headers = {
+        Accept: "application/json",
+        ...(options.headers || {})
+    };
 
-function getHeaders(
+    const hasJsonBody =
+        options.body !== undefined &&
+        !(options.body instanceof FormData);
 
-    contentType = true
-
-) {
-
-    const headers = {};
-
-    if (contentType) {
-
-        headers["Content-Type"] =
-            "application/json";
-
+    if (hasJsonBody) {
+        headers["Content-Type"] = "application/json";
     }
 
     const token = getAccessToken();
-
     if (token) {
-
-        headers["Authorization"] =
-            `Bearer ${token}`;
-
+        headers.Authorization = `Bearer ${token}`;
     }
 
-    return headers;
-
-}
-
-
-/*
-==================================
-API REQUEST
-==================================
-*/
-
-async function apiRequest(
-
-    endpoint,
-
-    options = {}
-
-) {
-
-    const response = await fetch(
-
-        API_BASE_URL + endpoint,
-
-        {
-
-            ...options,
-
-            headers: {
-
-                ...getHeaders(
-
-                    !(options.body instanceof FormData)
-
-                ),
-
-                ...(options.headers || {})
-
-            }
-
-        }
-
-    );
-
-    return response;
-
-}
-
-/*
-==================================
-GET
-==================================
-*/
-
-async function apiGet(
-
-    endpoint
-
-) {
-
-    const response = await apiRequest(
-
-        endpoint,
-
-        {
-
-            method: "GET"
-
-        }
-
-    );
-
-    return await response.json();
-
-}
-
-
-/*
-==================================
-POST
-==================================
-*/
-
-async function apiPost(
-
-    endpoint,
-
-    data
-
-) {
-
-    const response = await apiRequest(
-
-        endpoint,
-
-        {
-
-            method: "POST",
-
-            body: data instanceof FormData
-
-                ? data
-
-                : JSON.stringify(
-
-                    data
-
-                )
-
-        }
-
-    );
-
-    return await response.json();
-
-}
-
-
-/*
-==================================
-PUT
-==================================
-*/
-
-async function apiPut(
-
-    endpoint,
-
-    data
-
-) {
-
-    const response = await apiRequest(
-
-        endpoint,
-
-        {
-
-            method: "PUT",
-
-            body: JSON.stringify(
-
-                data
-
-            )
-
-        }
-
-    );
-
-    return await response.json();
-
-}
-
-
-/*
-==================================
-PATCH
-==================================
-*/
-
-async function apiPatch(
-
-    endpoint,
-
-    data
-
-) {
-
-    const response = await apiRequest(
-
-        endpoint,
-
-        {
-
-            method: "PATCH",
-
-            body: JSON.stringify(
-
-                data
-
-            )
-
-        }
-
-    );
-
-    return await response.json();
-
-}
-
-
-/*
-==================================
-DELETE
-==================================
-*/
-
-async function apiDelete(
-
-    endpoint
-
-) {
-
-    const response = await apiRequest(
-
-        endpoint,
-
-        {
-
-            method: "DELETE"
-
-        }
-
-    );
-
-    return await response.json();
-
-}
-
-/*
-==================================
-REFRESH TOKEN
-==================================
-*/
-
-async function refreshAccessToken() {
-
-    const refreshToken = getRefreshToken();
-
-    if (!refreshToken) {
-
-        clearTokens();
-
-        window.location.href = "login.html";
-
-        return false;
-
-    }
-
+    const response = await fetch(buildUrl(endpoint, params), {
+        ...options,
+        headers
+    });
+
+    let body = null;
     try {
-
-        const response = await fetch(
-
-            API_BASE_URL + "/auth/refresh",
-
-            {
-
-                method: "POST",
-
-                headers: {
-
-                    "Content-Type": "application/json"
-
-                },
-
-                body: JSON.stringify({
-
-                    refresh_token: refreshToken
-
-                })
-
-            }
-
-        );
-
-        if (!response.ok) {
-
-            clearTokens();
-
-            window.location.href = "login.html";
-
-            return false;
-
-        }
-
-        const data = await response.json();
-
-        saveTokens(
-
-            data.access_token,
-
-            data.refresh_token
-
-        );
-
-        return true;
-
-    } catch (error) {
-
-        console.error(error);
-
-        return false;
-
-    }
-
-}
-
-
-/*
-==================================
-CHECK RESPONSE
-==================================
-*/
-
-async function handleResponse(
-
-    response
-
-) {
-
-    if (response.status === 401) {
-
-        const refreshed = await refreshAccessToken();
-
-        if (!refreshed) {
-
-            clearTokens();
-
-            window.location.href = "login.html";
-
-        }
-
+        body = await response.json();
+    } catch (_) {
+        body = null;
     }
 
     if (!response.ok) {
+        const message =
+            body?.message ||
+            body?.error?.message ||
+            body?.error ||
+            `Erreur API (${response.status})`;
 
-        let error = {
-
-            message: "Erreur serveur"
-
-        };
-
-        try {
-
-            error = await response.json();
-
-        } catch (_) {}
-
-        throw new Error(
-
-            error.message ||
-
-            "Erreur inconnue"
-
-        );
-
+        throw new Error(message);
     }
 
-    return await response.json();
-
+    return body;
 }
 
+async function apiGet(endpoint, params = {}) {
+    return apiRequest(endpoint, { method: "GET" }, params);
+}
 
-/*
-==================================
-SERVER STATUS
-==================================
-*/
+async function apiPost(endpoint, data) {
+    return apiRequest(
+        endpoint,
+        {
+            method: "POST",
+            body: data instanceof FormData ? data : JSON.stringify(data ?? {})
+        }
+    );
+}
+
+async function apiPut(endpoint, data) {
+    return apiRequest(
+        endpoint,
+        {
+            method: "PUT",
+            body: data instanceof FormData ? data : JSON.stringify(data ?? {})
+        }
+    );
+}
+
+async function apiPatch(endpoint, data) {
+    return apiRequest(
+        endpoint,
+        {
+            method: "PATCH",
+            body: data instanceof FormData ? data : JSON.stringify(data ?? {})
+        }
+    );
+}
+
+async function apiDelete(endpoint) {
+    return apiRequest(endpoint, { method: "DELETE" });
+}
 
 async function apiHealth() {
-
     try {
-
         const response = await fetch(
-
-            API_BASE_URL +
-
-            "/system/status"
-
+            "https://mangagallery-backend.onrender.com/health"
         );
-
         return response.ok;
-
-    } catch (error) {
-
+    } catch (_) {
         return false;
-
     }
-
 }
-
 
 /*
-==================================
-LOGOUT
-==================================
+Normalise les réponses des routes publiques:
+- []
+- {items: [...]}
+- {data: [...]}
+- {data: {items: [...]}}
 */
-
-function logout() {
-
-    clearTokens();
-
-    window.location.href =
-
-        "login.html";
-
+function extractItems(payload) {
+    if (Array.isArray(payload)) return payload;
+    if (Array.isArray(payload?.items)) return payload.items;
+    if (Array.isArray(payload?.results)) return payload.results;
+    if (Array.isArray(payload?.data)) return payload.data;
+    if (Array.isArray(payload?.data?.items)) return payload.data.items;
+    if (Array.isArray(payload?.data?.results)) return payload.data.results;
+    return [];
 }
+
+function extractObject(payload) {
+    if (payload?.data && typeof payload.data === "object" && !Array.isArray(payload.data)) {
+        return payload.data;
+    }
+    return payload || {};
+}
+
+/*
+Compatibility helpers:
+certaines anciennes pages utilisaient response.items.
+*/
+window.MANGA_GALLERY_API = {
+    baseUrl: API_BASE_URL,
+    get: apiGet,
+    post: apiPost,
+    put: apiPut,
+    patch: apiPatch,
+    delete: apiDelete
+};
+
+window.api = window.MANGA_GALLERY_API;
+
+window.apiGet = apiGet;
+window.apiPost = apiPost;
+window.apiPut = apiPut;
+window.apiPatch = apiPatch;
+window.apiDelete = apiDelete;
+
+window.getAccessToken = getAccessToken;
+window.getRefreshToken = getRefreshToken;
+window.saveTokens = saveTokens;
+window.clearTokens = clearTokens;
+window.apiHealth = apiHealth;
+window.extractItems = extractItems;
+window.extractObject = extractObject;
